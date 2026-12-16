@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaxWise Kenya | Salary and PAYE Calculator</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css">
+    <style>
+        :root {
+            --navy: #0f2a43;
+            --navy-light: #17405f;
+            --teal: #0f8b8d;
+            --teal-dark: #0b6f71;
+            --purple: #6A4C93;
+            --page-bg: #f1f6f8;
+            --text: #243b53;
+            --muted: #627d98;
+            --line: #e1e8ef;
+        }
+
+        html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+
+        body {
+            background: var(--page-bg);
+            color: var(--text);
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        /* ---------- Navbar ---------- */
+        .site-navbar { background: var(--navy); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); }
+        .site-navbar .navbar-brand { color: #fff; font-weight: 700; letter-spacing: 0.3px; }
+        .site-navbar .navbar-brand span { color: #4fd1c5; }
+        .site-navbar .nav-link { color: #d9e2ec; border-radius: 6px; padding: 8px 12px; }
+        .site-navbar .nav-link:hover { background: var(--navy-light); color: #fff; }
+        .site-navbar .nav-link.external { border: 1px solid #4fd1c5; color: #4fd1c5; margin-left: 6px; }
+        .site-navbar .nav-link.external:hover { background: #4fd1c5; color: var(--navy); }
+        .site-navbar .navbar-toggler { border-color: #4a6580; }
+        .site-navbar .navbar-toggler-icon { filter: invert(1); }
+
+        /* ---------- Hero ---------- */
+        .hero {
+            background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 55%, var(--teal) 100%);
+            color: #fff;
+            padding: 56px 0 100px;
+            text-align: center;
+        }
+        .hero h1 { font-weight: 700; font-size: 2.3rem; color: #fff; }
+        .hero p { max-width: 620px; margin: 0 auto; color: #d9f2f2; font-size: 1.05rem; }
+
+        /* ---------- Calculator ---------- */
+        #calculator { margin-top: -64px; }
+
+        .notice {
+            background: #fff8e1;
+            border-left: 4px solid #f2b705;
+            color: #6b5200;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+        .notice a { color: #6b5200; font-weight: 600; }
+
+        .calc-card {
+            background: #fff;
+            border: none;
+            border-radius: 14px;
+            box-shadow: 0 8px 24px rgba(15, 42, 67, 0.1);
+        }
+        .calc-card h2 { font-size: 1.25rem; color: var(--navy); margin-bottom: 4px; }
+        .calc-card .sub { color: var(--muted); font-size: 0.92rem; }
+
+        .form-label { font-weight: 600; font-size: 0.9rem; color: var(--navy); }
+        .input-group-text { background: #f4f7fa; color: var(--muted); font-weight: 600; font-size: 0.85rem; }
+        .form-control { padding: 10px 12px; }
+        .form-control:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(15, 139, 141, 0.2); }
+
+        .btn-calc { background: var(--teal); border-color: var(--teal); color: #fff; font-weight: 600; padding: 10px; }
+        .btn-calc:hover { background: var(--teal-dark); border-color: var(--teal-dark); color: #fff; }
+        .btn-reset { background: #eaf0f5; border-color: #eaf0f5; color: var(--navy); font-weight: 600; }
+        .btn-reset:hover { background: #dbe5ee; border-color: #dbe5ee; color: var(--navy); }
+
+        /* Results table */
+        .results-table { margin-bottom: 0; border-radius: 10px; overflow: hidden; }
+        .results-table th { background: var(--navy); color: #fff; font-weight: 600; padding: 12px 16px; }
+        .results-table td { padding: 13px 16px; vertical-align: middle; }
+        .results-table td:last-child { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+        .results-table tbody tr:nth-child(even) td { background: #f7fafc; }
+        .results-table tr.net-row td { background: var(--navy) !important; color: #fff; font-size: 1.15rem; font-weight: 700; }
+
+        /* ---------- Info sections ---------- */
+        section.info { padding-top: 56px; }
+        section.info h2 { font-size: 1.7rem; color: var(--navy); }
+        section.info .lead-text { color: var(--muted); max-width: 680px; }
+
+        .step {
+            background: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            height: 100%;
+            box-shadow: 0 4px 14px rgba(15, 42, 67, 0.07);
+            border-top: 4px solid var(--teal);
+        }
+        .step.purple { border-top-color: var(--purple); }
+        .step.navy { border-top-color: var(--navy); }
+        .step h3 { font-size: 1.05rem; color: var(--navy); margin-bottom: 6px; }
+        .step p { font-size: 0.93rem; margin-bottom: 0; }
+        .formula {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 4px 8px;
+            background: #eaf6f6;
+            color: var(--teal-dark);
+            border-radius: 6px;
+            font-family: Consolas, monospace;
+            font-size: 0.82rem;
+        }
+
+        .data-table { background: #fff; border-radius: 10px; overflow: hidden; }
+        .data-table th { background: var(--navy); color: #fff; font-size: 0.9rem; }
+        .data-table td { font-size: 0.93rem; }
+
+        details {
+            margin-top: 16px;
+            background: #fff;
+            border-radius: 10px;
+            padding: 14px 18px;
+            box-shadow: 0 4px 14px rgba(15, 42, 67, 0.07);
+        }
+        summary { cursor: pointer; font-weight: 600; color: var(--navy); }
+
+        .timeline { border-left: 3px solid var(--teal); padding-left: 22px; }
+        .event { position: relative; margin-bottom: 22px; }
+        .event::before {
+            content: "";
+            position: absolute;
+            left: -30px;
+            top: 6px;
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            background: var(--teal);
+            border: 3px solid var(--page-bg);
+        }
+        .event .date { font-size: 0.82rem; font-weight: 700; color: var(--teal-dark); text-transform: uppercase; letter-spacing: 0.5px; }
+        .event h3 { margin: 2px 0 4px; font-size: 1.05rem; color: var(--navy); }
+        .event p { margin: 0; font-size: 0.93rem; }
+
+        .small-note { font-size: 0.85rem; color: var(--muted); }
+
+        /* ---------- Footer ---------- */
+        footer { background: var(--navy); color: #bcccdc; margin-top: 56px; padding: 40px 0 20px; }
+        footer h4 { color: #fff; font-size: 1rem; margin-bottom: 10px; }
+        footer p { font-size: 0.9rem; margin: 0; }
+        footer ul { list-style: none; padding: 0; margin: 0; }
+        footer li { margin-bottom: 6px; }
+        footer a { color: #4fd1c5; text-decoration: none; font-size: 0.92rem; }
+        footer a:hover { text-decoration: underline; }
+        .copyright { margin-top: 28px; padding-top: 16px; border-top: 1px solid #284a68; text-align: center; font-size: 0.85rem; }
+
+        @media (max-width: 576px) {
+            .hero h1 { font-size: 1.7rem; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg sticky-top site-navbar">
+        <div class="container">
+            <a class="navbar-brand" href="#">Tax<span>Wise</span> Kenya</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav ms-auto align-items-lg-center">
+                    <li class="nav-item"><a class="nav-link" href="#calculator">Calculator</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#how">How it works</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#changes">Latest changes</a></li>
+                    <li class="nav-item"><a class="nav-link external" href="https://itax.kra.go.ke" target="_blank"
+                            rel="noopener">KRA iTax &#8599;</a></li>
+                    <li class="nav-item"><a class="nav-link external" href="https://www.kra.go.ke" target="_blank"
+                            rel="noopener">KRA website &#8599;</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <header class="hero">
+        <div class="container">
+            <h1>Kenya Salary and PAYE Calculator</h1>
+            <p>See how your gross pay becomes your take-home pay, with every deduction shown step by step.</p>
+        </div>
+    </header>
+
+    <main>
+        <!-- Calculator -->
+        <section id="calculator">
+            <div class="container">
+
+                <div class="notice p-3 mb-4">
+                    This calculator uses the rates given in the course assignment, including the old NHIF table.
+                    Real payslips now use SHIF and updated NSSF limits. See
+                    <a href="#changes">Latest changes</a>.
+                </div>
+
+                <div class="row g-4 align-items-start">
+
+                    <!-- Form -->
+                    <div class="col-lg-4">
+                        <div class="calc-card p-4">
+                            <h2>Your pay</h2>
+                            <p class="sub">Monthly amounts in Kenya shillings.</p>
+
+                            <form id="tax_form">
+                                <div class="mb-3">
+                                    <label for="basic_salary" class="form-label">Basic Salary</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">KES</span>
+                                        <input type="number" class="form-control" id="basic_salary" min="0"
+                                            placeholder="e.g. 50000" required>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="benefits" class="form-label">Benefits</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">KES</span>
+                                        <input type="number" class="form-control" id="benefits" min="0" value="0">
+                                    </div>
+                                </div>
+
+                                <div class="d-flex gap-2 mt-4">
+                                    <button type="submit" class="btn btn-calc flex-grow-1">Submit</button>
+                                    <button type="button" class="btn btn-reset" id="reset_btn">Reset</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Results -->
+                    <div class="col-lg-8">
+                        <div class="calc-card p-4">
+                            <h2>Your breakdown</h2>
+                            <p class="sub">Gross pay, deductions, tax and take-home pay.</p>
+
+                            <div class="table-responsive">
+                                <table class="table results-table">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Tax Category</th>
+                                            <th scope="col" class="text-end">Tax Value(Kshs)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Gross Salary</td>
+                                            <td id="gross">-</td>
+                                        </tr>
+                                        <tr>
+                                            <td>NSSF</td>
+                                            <td id="nssf">-</td>
+                                        </tr>
+                                        <tr>
+                                            <td>NHIF</td>
+                                            <td id="nhif">-</td>
+                                        </tr>
+                                        <tr>
+                                            <td>NHDF</td>
+                                            <td id="nhdf">-</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Taxable Income</td>
+                                            <td id="taxable_income">-</td>
+                                        </tr>
+                                        <tr>
+                                            <td>PAYE</td>
+                                            <td id="paye">-</td>
+                                        </tr>
+                                        <tr class="net-row">
+                                            <td>Net Pay</td>
+                                            <td id="net_salary">-</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- How it is calculated -->
+        <section class="info" id="how">
+            <div class="container">
+                <h2>How your net salary is calculated</h2>
+                <p class="lead-text mb-4">Each line in the breakdown follows one rule. Here is what each one means, using
+                    the rules in this project.</p>
+
+                <div class="row g-3">
+                    <div class="col-md-6 col-lg-4">
+                        <div class="step">
+                            <h3>1. Gross salary</h3>
+                            <p>Everything you earn before deductions: your basic salary plus any benefits.</p>
+                            <span class="formula">gross = basic + benefits</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="step">
+                            <h3>2. NHIF</h3>
+                            <p>A health insurance contribution that depends on which salary band you fall in, from KES
+                                150 for the lowest to KES 1,700 for gross pay of KES 100,000 and above.</p>
+                            <span class="formula">picked from the NHIF band table</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="step">
+                            <h3>3. NSSF</h3>
+                            <p>A pension contribution of 6% of your gross pay. In this project only the first KES
+                                18,000 counts, so the most you pay is KES 1,080.</p>
+                            <span class="formula">nssf = min(gross, 18000) x 0.06</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="step">
+                            <h3>4. Housing levy (NHDF)</h3>
+                            <p>The Affordable Housing Levy is 1.5% of your gross pay, with no upper limit.</p>
+                            <span class="formula">nhdf = gross x 0.015</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="step purple">
+                            <h3>5. Taxable income</h3>
+                            <p>The pay that income tax is worked out on: your gross pay after the NSSF, housing levy
+                                and NHIF deductions.</p>
+                            <span class="formula">taxable = gross - (nssf + nhdf + nhif)</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="step purple">
+                            <h3>6. PAYE</h3>
+                            <p>Income tax, charged in layers (see the table below). Each slice of your pay is taxed at
+                                its own rate, then a personal relief of KES 2,400 is taken off the tax. PAYE never goes
+                                below zero.</p>
+                            <span class="formula">paye = tax - 2400</span>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="step navy">
+                            <h3>7. Net pay</h3>
+                            <p>The money you take home: your gross pay minus NHIF, the housing levy, NSSF and PAYE.</p>
+                            <span class="formula">net = gross - (nhif + nhdf + nssf + paye)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="mt-5" style="color: var(--navy); font-size: 1.2rem;">PAYE tax bands (monthly)</h3>
+                <div class="table-responsive">
+                    <table class="table data-table mt-2">
+                        <thead>
+                            <tr>
+                                <th>Slice of taxable income</th>
+                                <th>Tax rate</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>First KES 24,000</td><td>10%</td></tr>
+                            <tr><td>Next KES 8,333 (up to 32,333)</td><td>25%</td></tr>
+                            <tr><td>Next KES 467,667 (up to 500,000)</td><td>30%</td></tr>
+                            <tr><td>Next KES 300,000 (up to 800,000)</td><td>32.5%</td></tr>
+                            <tr><td>Above KES 800,000</td><td>35%</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="small-note"><strong>Example:</strong> on a taxable income of KES 56,720, the tax is 2,400 +
+                    2,083.25 + 7,316.10 = 11,799.35. After the KES 2,400 relief, PAYE is KES 9,399.35.</p>
+
+                <details>
+                    <summary>Show the NHIF band table used in this project</summary>
+                    <div class="table-responsive">
+                        <table class="table data-table mt-3">
+                            <thead>
+                                <tr>
+                                    <th>Gross salary (KES)</th>
+                                    <th>NHIF (KES)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>Below 6,000</td><td>150</td></tr>
+                                <tr><td>6,000 - 7,999</td><td>300</td></tr>
+                                <tr><td>8,000 - 11,999</td><td>400</td></tr>
+                                <tr><td>12,000 - 14,999</td><td>500</td></tr>
+                                <tr><td>15,000 - 19,999</td><td>600</td></tr>
+                                <tr><td>20,000 - 24,999</td><td>750</td></tr>
+                                <tr><td>25,000 - 29,999</td><td>850</td></tr>
+                                <tr><td>30,000 - 34,999</td><td>900</td></tr>
+                                <tr><td>35,000 - 39,999</td><td>950</td></tr>
+                                <tr><td>40,000 - 44,999</td><td>1,000</td></tr>
+                                <tr><td>45,000 - 49,999</td><td>1,100</td></tr>
+                                <tr><td>50,000 - 59,999</td><td>1,200</td></tr>
+                                <tr><td>60,000 - 69,999</td><td>1,300</td></tr>
+                                <tr><td>70,000 - 79,999</td><td>1,400</td></tr>
+                                <tr><td>80,000 - 89,999</td><td>1,500</td></tr>
+                                <tr><td>90,000 - 99,999</td><td>1,600</td></tr>
+                                <tr><td>100,000 and above</td><td>1,700</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <!-- Latest changes -->
+        <section class="info" id="changes">
+            <div class="container">
+                <h2>Latest tax changes</h2>
+                <p class="lead-text mb-4">Kenyan payroll rules have changed since the rates used in this project were
+                    published. Here are the main changes, checked in December 2026.</p>
+
+                <div class="timeline">
+                    <div class="event">
+                        <div class="date">October 2024</div>
+                        <h3>SHIF replaces NHIF</h3>
+                        <p>The Social Health Insurance Fund (SHIF) took over from NHIF. The employee pays 2.75% of
+                            gross pay, with a minimum of KES 300 and no upper limit.</p>
+                    </div>
+                    <div class="event">
+                        <div class="date">27 December 2024</div>
+                        <h3>SHIF and housing levy come off before PAYE</h3>
+                        <p>Under the Tax Laws (Amendment) Act 2024, SHIF and the Affordable Housing Levy are deducted
+                            from pay before PAYE is worked out, together with NSSF. This lowers the taxable income.</p>
+                    </div>
+                    <div class="event">
+                        <div class="date">1 February 2026</div>
+                        <h3>NSSF Year 4 limits</h3>
+                        <p>NSSF stays at 6% for the employee, but it is now charged on pay up to KES 108,000 (Tier I up
+                            to KES 9,000). The most an employee pays is KES 6,480 a month.</p>
+                    </div>
+                    <div class="event">
+                        <div class="date">1 July 2026</div>
+                        <h3>Finance Act 2026</h3>
+                        <p>The PAYE bands and the KES 2,400 personal relief were left unchanged. From 1 January 2027,
+                            the deadline for individual tax returns moves from 30 June to 30 April, and KRA can recover
+                            unpaid housing levy in the same way as unpaid tax.</p>
+                    </div>
+                </div>
+
+                <p class="small-note">Rates and dates come from KRA guidance and Kenyan payroll guides checked in
+                    December 2026. Always confirm the current rules with
+                    <a href="https://www.kra.go.ke" target="_blank" rel="noopener">KRA</a> before using them for real
+                    payroll.</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <h4>TaxWise Kenya</h4>
+                    <p>A salary calculator built to learn JavaScript. It shows how gross pay becomes net pay in Kenya.
+                        The results are estimates, not tax advice.</p>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <h4>Tax resources</h4>
+                    <ul>
+                        <li><a href="https://itax.kra.go.ke" target="_blank" rel="noopener">KRA iTax portal</a></li>
+                        <li><a href="https://www.kra.go.ke" target="_blank" rel="noopener">KRA website</a></li>
+                        <li><a href="https://sha.go.ke" target="_blank" rel="noopener">Social Health Authority</a></li>
+                        <li><a href="https://www.nssf.or.ke" target="_blank" rel="noopener">NSSF</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <h4>On this page</h4>
+                    <ul>
+                        <li><a href="#calculator">Calculator</a></li>
+                        <li><a href="#how">How it works</a></li>
+                        <li><a href="#changes">Latest changes</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">&copy; <span id="year">2026</span> TaxWise Kenya. Built by Yvonne Kalasinga. All
+                rights reserved.</div>
+        </div>
+    </footer>
+
+    <script src="tax.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
