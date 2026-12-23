@@ -100,7 +100,7 @@ let taxable_income = calculate_taxable_income(gross_salary,nssf,nhdf,nhif)
 
 //TASK 19: PAYE
 function calculate_paye(taxable_income) {
-    let tax = 0
+    let tax 
     let personal_relief = 2400
 
     if (taxable_income <= 24000) {
@@ -123,7 +123,7 @@ function calculate_paye(taxable_income) {
 }
 
 
-let paye = calculate_paye(gross_salary)
+let paye = calculate_paye(taxable_income)
     document.getElementById('paye').innerHTML = paye
 
 

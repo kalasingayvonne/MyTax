@@ -5,6 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TaxWise Kenya | Salary and PAYE Calculator</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css">
     <style>
         :root {
@@ -30,7 +34,8 @@
         /* ---------- Navbar ---------- */
         .site-navbar { background: var(--navy); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); }
         .site-navbar .navbar-brand { color: #fff; font-weight: 700; letter-spacing: 0.3px; }
-        .site-navbar .navbar-brand span { color: #4fd1c5; }
+        .site-navbar .navbar-brand em { color: #4fd1c5; font-style: normal; }
+        .brand-icon { width: 34px; height: 34px; flex-shrink: 0; }
         .site-navbar .nav-link { color: #d9e2ec; border-radius: 6px; padding: 8px 12px; }
         .site-navbar .nav-link:hover { background: var(--navy-light); color: #fff; }
         .site-navbar .nav-link.external { border: 1px solid #4fd1c5; color: #4fd1c5; margin-left: 6px; }
@@ -66,7 +71,7 @@
             border-radius: 14px;
             box-shadow: 0 8px 24px rgba(15, 42, 67, 0.1);
         }
-        .calc-card h2 { font-size: 1.25rem; color: var(--navy); margin-bottom: 4px; }
+        .calc-card h2 { font-family: "Poppins", "Segoe UI", sans-serif; font-weight: 600; font-size: 1.25rem; color: var(--purple); margin-bottom: 4px; }
         .calc-card .sub { color: var(--muted); font-size: 0.92rem; }
 
         .form-label { font-weight: 600; font-size: 0.9rem; color: var(--navy); }
@@ -102,7 +107,9 @@
         }
         .step.purple { border-top-color: var(--purple); }
         .step.navy { border-top-color: var(--navy); }
-        .step h3 { font-size: 1.05rem; color: var(--navy); margin-bottom: 6px; }
+        .step h3 { font-family: "Poppins", "Segoe UI", sans-serif; font-weight: 600; font-size: 1.05rem; color: var(--teal-dark); margin-bottom: 6px; }
+        .step.purple h3 { color: var(--purple); }
+        .step.navy h3 { color: var(--navy); }
         .step p { font-size: 0.93rem; margin-bottom: 0; }
         .formula {
             display: inline-block;
@@ -168,7 +175,21 @@
     <!-- Navbar -->
     <nav class="navbar navbar-expand-lg sticky-top site-navbar">
         <div class="container">
-            <a class="navbar-brand" href="#">Tax<span>Wise</span> Kenya</a>
+            <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+                <svg class="brand-icon" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stop-color="#4fd1c5" />
+                            <stop offset="1" stop-color="#0f8b8d" />
+                        </linearGradient>
+                    </defs>
+                    <rect width="32" height="32" rx="8" fill="url(#brandGrad)" />
+                    <circle cx="11" cy="11" r="3.2" fill="none" stroke="#fff" stroke-width="2.2" />
+                    <circle cx="21" cy="21" r="3.2" fill="none" stroke="#fff" stroke-width="2.2" />
+                    <line x1="22" y1="9" x2="10" y2="23" stroke="#fff" stroke-width="2.4" stroke-linecap="round" />
+                </svg>
+                <span>Tax<em>Wise</em> Kenya</span>
+            </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
                 aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
@@ -489,6 +510,21 @@
 
     <script src="tax.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Reset: clear the two boxes and the results table
+        document.getElementById("reset_btn").addEventListener("click", function () {
+            document.getElementById("basic_salary").value = ""
+            document.getElementById("benefits").value = "0"
+            var ids = ["gross", "nssf", "nhif", "nhdf", "taxable_income", "paye", "net_salary"]
+            ids.forEach(function (id) {
+                document.getElementById(id).textContent = "-"
+            })
+            document.getElementById("basic_salary").focus()
+        })
+
+        // Show the current year in the footer
+        document.getElementById("year").textContent = new Date().getFullYear()
+    </script>
 </body>
 
 </html>
